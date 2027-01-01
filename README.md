@@ -38,7 +38,7 @@ Every push to `main` that passes the checks is published to GitHub Pages. This n
 | Ctrl+Backspace                   | Delete the whole word                         |
 | Backspace at the start of a word | Reopen the previous word, if it has a mistake |
 
-The **key guide** lists what to press for every consonant, vowel and matra sign, and for the barhakhari of क, over whatever page you're on. The question mark at the top opens it too, except on narrow screens. A timed test keeps running behind it.
+The **key guide** lists what to press for every consonant, vowel and matra sign, for the common conjuncts and for the barhakhari of क, over whatever page you're on. The question mark at the top opens it too, except on narrow screens. A timed test keeps running behind it.
 
 **Repeat**, next to Restart, starts over with the same words. For tests that restart with the same words anyway, such as custom texts and documents, the two do the same.
 

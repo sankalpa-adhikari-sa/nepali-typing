@@ -6,13 +6,26 @@ import { colors, font, media, radius, space } from '../tokens.stylex'
 import { buttonStyles } from './button-styles'
 
 const consonants = [...'कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह']
-const others = ['क्ष', 'त्र', 'ज्ञ', '्', 'ँ']
+const others = ['क्ष', 'त्र', 'ज्ञ', 'श्र', '्', 'ँ']
 const vowels = ['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ऋ', 'ए', 'ऐ', 'ओ', 'औ', 'अं', 'अः']
 /** The same vowels after a consonant, except for अ, which has no sign. */
 const matras = ['ा', 'ि', 'ी', 'ु', 'ू', 'ृ', 'े', 'ै', 'ो', 'ौ', 'ं', 'ः']
 const barhakhari = ['', ...matras].map((matra) => `क${matra}`)
+const conjuncts = [
+  { title: 'Joined द', letters: ['द्व', 'द्ध', 'द्य', 'द्म', 'द्ग', 'द्भ', 'द्र'] },
+  { title: 'Joined क and त', letters: ['क्त', 'क्र', 'क्व', 'क्ल', 'त्त', 'त्स', 'त्न', 'त्व'] },
+  { title: 'Joined ह', letters: ['ह्म', 'ह्न', 'ह्य', 'ह्र', 'ह्ल', 'ह्व'] },
+  { title: 'Joined र', letters: ['र्क', 'प्र', 'ब्र', 'ग्र', 'भ्र', 'ट्र', 'ड्र'] },
+  {
+    title: 'Other common conjuncts',
+    letters: [
+      ...['ङ्क', 'ङ्ग', 'ञ्च', 'ञ्ज', 'ट्ट', 'ड्ड', 'ष्ण', 'ष्ट', 'ष्ठ'],
+      ...['श्च', 'श्व', 'स्न', 'स्त', 'स्थ', 'न्न', 'म्म', 'ल्ल'],
+    ],
+  },
+]
 
-/** The keys for every consonant and vowel, laid over the page. F1 opens and closes it, and so does the ref. */
+/** The keys for every letter and the common conjuncts, laid over the page. F1 opens and closes it, and so does the ref. */
 export function KeyGuide({ ref: dialog }: { ref: RefObject<HTMLDialogElement | null> }) {
   const id = useId()
 
@@ -57,9 +70,18 @@ export function KeyGuide({ ref: dialog }: { ref: RefObject<HTMLDialogElement | n
             <Letters title="Vowels" letters={vowels} list />
             <Letters title="Matra signs" letters={matras} list from={2} />
             <Letters title="Barhakhari" letters={barhakhari} list />
-            <p {...stylex.props(styles.note)}>
+            <p {...stylex.props(styles.note, styles.besideLetters)}>
               <span lang="ne">{keycap('ि')}</span> is typed after its consonant, though it's drawn before it.
             </p>
+            <div {...stylex.props(styles.conjuncts)}>
+              {conjuncts.map(({ title, letters }) => (
+                <Letters key={title} title={title} letters={letters} fill />
+              ))}
+              <p {...stylex.props(styles.note)}>
+                Any two consonants are joined by typing a halanta between them. When the first is{' '}
+                <span lang="ne">र</span>, it's drawn above the second, as in <span lang="ne">र्क</span>.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -71,20 +93,22 @@ type LettersProps = {
   title: string
   letters: readonly string[]
   wide?: boolean
+  /** As many on a line as there's room for. */
+  fill?: boolean
   /** One below the other where there's room, so that a vowel, its matra and its barhakhari share a line. */
   list?: boolean
   /** The line that such a list starts on. */
   from?: number
 }
 
-function Letters({ title, letters, wide, list, from = 1 }: LettersProps) {
+function Letters({ title, letters, wide, fill, list, from = 1 }: LettersProps) {
   const id = useId()
   return (
     <section aria-labelledby={id}>
       <h3 id={id} {...stylex.props(styles.heading)}>
         {title}
       </h3>
-      <ul {...stylex.props(styles.letters, wide && styles.wide, list && styles.list)}>
+      <ul {...stylex.props(styles.letters, wide && styles.wide, fill && styles.fill, list && styles.list)}>
         {letters.map((letter, i) => (
           <li key={letter} {...stylex.props(styles.letter, list && styles.line(i + from))}>
             <span lang="ne" {...stylex.props(styles.glyph)}>
@@ -159,6 +183,11 @@ const styles = stylex.create({
     listStyle: 'none',
   },
   wide: { gridTemplateColumns: { default: 'repeat(3, minmax(0, 1fr))', [DESKTOP]: 'repeat(3, auto)' } },
+  // Wide enough for three keys, one of them with Shift.
+  fill: {
+    gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))',
+    columnGap: { default: space[1], [DESKTOP]: space[2] },
+  },
   letter: { display: 'grid', alignContent: 'start', justifyItems: 'center', paddingBlock: space[1] },
   list: {
     gridTemplateColumns: { default: 'repeat(5, minmax(0, 1fr))', [DESKTOP]: 'auto' },
@@ -172,8 +201,15 @@ const styles = stylex.create({
     alignItems: 'center',
     paddingBlock: { default: space[1], [DESKTOP]: 0 },
   }),
+  conjuncts: {
+    gridColumn: { default: 'auto', [DESKTOP]: '1 / -1' },
+    display: 'grid',
+    rowGap: { default: space[12], [DESKTOP]: space[6] },
+    marginTop: { default: 0, [DESKTOP]: space[6] },
+  },
   glyph: { fontSize: font.lg, lineHeight: 1.6 },
-  note: { gridColumn: { default: 'auto', [DESKTOP]: '2 / -1' }, margin: 0, fontSize: font.sm, color: colors.muted },
+  note: { margin: 0, fontSize: font.sm, color: colors.muted },
+  besideLetters: { gridColumn: { default: 'auto', [DESKTOP]: '2 / -1' } },
   keys: { display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: space[1] },
   kbd: {
     paddingInline: 6,

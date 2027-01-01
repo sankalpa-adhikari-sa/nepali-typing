@@ -794,6 +794,7 @@ test('F1 shows the key guide over a test, and typing goes on after it', async ({
   await expect(letterIn('Vowels', 'ई')).toHaveText('ईShift+[')
   await expect(letterIn('Matra signs', 'ी')).toHaveText('◌ीShift+I')
   await expect(letterIn('Barhakhari', 'की')).toHaveText('कीKShift+I')
+  await expect(letterIn('Joined द', 'द्ध')).toHaveText('द्धD/Shift+D')
   // A vowel, its matra and its barhakhari are on one line.
   const line = (await letterIn('Vowels', 'ई').boundingBox())!.y
   expect((await letterIn('Matra signs', 'ी').boundingBox())!.y).toBeCloseTo(line, 0)
